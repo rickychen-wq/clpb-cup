@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04070F">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="撞球社">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>/* 從 LINE 點進來就自動改用 Safari／預設瀏覽器開 */try{if(/Line\/\d/.test(navigator.userAgent)&&!/openExternalBrowser=1/.test(location.search)){var u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.replace(u.href)}}catch(e){}</script>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>撞球社第三屆比賽</title>
 <meta name="claude:search" content="撞球社第三屆比賽的 36 人單淘汰即時賽程系統。選手用號碼和 PIN 登入，看自己下一場在幾號桌，打完一鍵回報比分，雙方一致自動晉級，不一致交給社長處理。有個人檔案戰績、可拖曳縮放的賽程樹、桌況、社長後台與投影大螢幕；深藍底配流動青色光暈、iOS 風格的玻璃膠囊導覽列、動態島通知和碎片聚合的開場動畫。">
@@ -27,7 +30,8 @@ h1,h2,h3,h4{margin:0;line-height:1.15}
 #fac{position:absolute;inset:0}
 #fac svg{width:100%;height:100%;display:block}
 #bg::before{content:"";position:absolute;inset:0;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 95% at 50% 38%,transparent 52%,rgba(0,0,0,.6))}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#04070F,rgba(4,7,15,.55) 6%,rgba(4,7,15,0) 15%,rgba(4,7,15,0) 85%,rgba(4,7,15,.55) 94%,#04070F),radial-gradient(130% 95% at 50% 38%,transparent 52%,rgba(0,0,0,.6))}
+@media (display-mode:standalone){#bg::after{background:linear-gradient(rgba(4,7,15,.55),rgba(4,7,15,0) 9%,rgba(4,7,15,0) 92%,rgba(4,7,15,.4)),radial-gradient(130% 95% at 50% 38%,transparent 55%,rgba(0,0,0,.55))}}
 .glass{position:relative;border-radius:var(--r,24px);background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 36%,rgba(255,255,255,.015) 64%,rgba(255,255,255,.06)),rgba(14,26,52,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.34)}
 .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(160,228,255,.62),rgba(160,228,255,.08) 28%,rgba(255,255,255,0) 50%,rgba(255,211,122,.1) 74%,rgba(255,211,122,.42));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .frost,.arena,.panel,.idcard,.go,.steps{-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
@@ -47,7 +51,6 @@ h1,h2,h3,h4{margin:0;line-height:1.15}
 .av>span{position:absolute;inset:0;border-radius:50%;overflow:hidden;display:block}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 .av svg{width:100%;height:100%;fill:rgba(210,228,250,.74);display:block}
-.av em{position:absolute;right:-5px;bottom:-3px;min-width:calc(var(--s)*.44);height:calc(var(--s)*.34);padding:0 4px;border-radius:10px;background:rgba(6,14,30,.92);box-shadow:inset 0 0 0 1px rgba(63,199,255,.6);color:var(--cy);font:700 calc(var(--s)*.2)/calc(var(--s)*.34) Orbitron;font-style:normal;text-align:center;letter-spacing:0}
 .av.q{background:rgba(63,199,255,.05);box-shadow:inset 0 0 0 1.5px rgba(63,199,255,.3);display:inline-grid;place-items:center;color:var(--mute);font:700 calc(var(--s)*.4)/1 Orbitron}
 .av.me,.av.win{box-shadow:0 0 0 2.5px var(--gold),0 0 calc(var(--s)*.5) rgba(255,211,122,.45)}
 #top{position:fixed;z-index:40;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 10px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));pointer-events:none}
@@ -372,6 +375,18 @@ body.scr #main,body.scr #top,body.scr #dock,body.scr #tbar,body.scr #eT,body.scr
 .scs button{flex:1;min-width:70px;height:50px;border-radius:16px;border:0;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:700 20px Orbitron;color:var(--ink)}
 .scs button.sel{box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--gold);background:rgba(255,211,122,.12)}
 .menu{display:grid;gap:10px;margin-top:6px}
+.crop{position:relative;width:var(--ds);height:var(--ds);margin:4px auto 0;border-radius:26px;overflow:hidden;background:#000;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.crop.drag{cursor:grabbing}
+.crop img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;will-change:transform}
+.cmask{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent var(--cr),rgba(4,7,15,.64) calc(var(--cr) + .5px))}
+.cring{position:absolute;left:50%;top:50%;width:calc(var(--cr)*2);height:calc(var(--cr)*2);transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 0 26px rgba(63,199,255,.4);pointer-events:none;overflow:hidden}
+.cring::before,.cring::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .25s}
+.cring::before{background:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% - .5px) calc(33.33% + .5px),transparent calc(33.33% + .5px) calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% - .5px) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+.cring::after{background:linear-gradient(180deg,transparent calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% - .5px) calc(33.33% + .5px),transparent calc(33.33% + .5px) calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% - .5px) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+.crop.drag .cring::before,.crop.drag .cring::after{opacity:1}
+.zoomrow{display:flex;align-items:center;gap:12px;margin:18px 6px 6px;color:var(--mute)}
+.zoomrow svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.zoomrow input{flex:1;height:30px;accent-color:var(--cy)}
 #fx{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(16,40,80,.55),rgba(2,5,12,.88) 70%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #fx .card{text-align:center;padding:24px;animation:pop .6s cubic-bezier(.2,1.5,.4,1) .12s both}
 #fx h2{font:900 clamp(46px,12vw,84px) "Noto Sans TC";margin:24px 0 8px;letter-spacing:.04em}
@@ -429,7 +444,7 @@ body.intro #main,body.intro #top,body.intro #dock,body.intro #eT,body.intro #eB{
 {
 /* ================= 設定（之後改賽程只動這裡） ================= */
 const ADMIN = 25;   // 社長號碼：登入後多一個後台
-const FINAL_BO = 5; // 冠軍戰、季軍戰局數：規則寫「除外」，等社長確認
+const FINAL_BO = 5; // 冠軍戰、季軍戰：五戰三勝
 const FBCFG = {apiKey:"AIzaSyCpipi2AOphoNPgmF-yzk_H5DrcbON65k8",authDomain:"clpb-cup.firebaseapp.com",projectId:"clpb-cup",storageBucket:"clpb-cup.firebasestorage.app",messagingSenderId:"730207630510",appId:"1:730207630510:web:6e2a232e1570ff2aba693f"};
 const DEMO = typeof firebase==='undefined'; // Firebase 載不到（例如 Claude 預覽）就自動用測試模式
 const EMAIL = n=>`p${n}@clpb.cup`;
@@ -467,7 +482,7 @@ const st = m=>{ const r=R(m.id); if(r.win) return 'done'; const [a,b]=pl(m); if(
 const nm = n=>P[n]?P[n][0]:'';
 const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SIL='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15.5" r="7.2"/><path d="M5.5 38c1.2-8.6 7-13.2 14.5-13.2S33.3 29.4 34.5 38z"/></svg>';
-function av(n,s=40,cls='',badge=true){ if(n==null) return `<i class="av q" style="--s:${s}px">?</i>`; const img=S.prof[n]&&S.prof[n].img; return `<i class="av ${cls}" style="--s:${s}px"><span>${img?`<img src="${esc(img)}" alt="">`:SIL}</span>${badge&&s>=34?`<em>${n}</em>`:''}</i>`; }
+function av(n,s=40,cls=''){ if(n==null) return `<i class="av q" style="--s:${s}px">?</i>`; const img=S.prof[n]&&S.prof[n].img; return `<i class="av ${cls}" style="--s:${s}px"><span>${img?`<img src="${esc(img)}" alt="">`:SIL}</span></i>`; }
 const busyAt = m=>M.find(x=>x!==m&&x.table===m.table&&!R(x.id).win&&pl(x).every(v=>v!=null)&&ORD.indexOf(x.r)<ORD.indexOf(m.r));
 const srcLabel = s=>{ if(typeof s==='number') return nm(s); const [a,b]=pl(MI[s.slice(2)]); return a==null&&b==null?'待定':`${a??'?'} / ${b??'?'} ${s[0]==='w'?'勝者':'敗者'}`; };
 const down = id=>M.filter(x=>x.src.some(s=>typeof s==='string'&&s.slice(2)===id));
@@ -745,12 +760,44 @@ function profile(){ const p=profH(me.n,true); $('#v-profile').innerHTML=`<div cl
 function showProf(n){ const p=profH(n,me&&me.n===n); sheet(`${n} 號的檔案`,`<div style="display:grid;gap:16px">${p.card}${p.hist}</div>`); }
 $('#upf').addEventListener('change',async e=>{
  const f=e.target.files[0]; e.target.value=''; if(!f||!me||!me.n) return;
- try{ const url=URL.createObjectURL(f), img=new Image(); img.src=url; await img.decode();
-  const s=Math.min(img.naturalWidth,img.naturalHeight), c=document.createElement('canvas'); c.width=c.height=256;
-  c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,256,256); URL.revokeObjectURL(url);
-  store.avatar(me.n,c.toDataURL('image/jpeg',.82)); toast('<span>頭像更新了</span>');
+ try{ const url=URL.createObjectURL(f), im=new Image(); im.src=url; await im.decode();
+  const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)), cv=document.createElement('canvas');
+  cv.width=Math.round(im.naturalWidth*k); cv.height=Math.round(im.naturalHeight*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); URL.revokeObjectURL(url);
+  openCrop(cv.toDataURL('image/jpeg',.92));
  }catch(err){ toast('<span>這張圖讀不了，換一張試試</span>','bad'); }
 });
+/* 頭像裁切：拖曳移動、兩指／滑桿／滾輪縮放，圓框外的照片變暗 */
+let CR=null;
+function openCrop(src){
+ const ds=Math.min(innerWidth-40,420), dc=Math.round(ds*.78);
+ sheet('調整頭像',`<div class="crop" id="crop" style="--ds:${ds}px;--cr:${dc/2}px"><img id="cimg" alt=""><div class="cmask"></div><div class="cring"></div></div>
+  <div class="zoomrow"><svg width="16" height="16" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></svg><input type="range" id="czoom" min="0" max="100" value="0" aria-label="縮放"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/></svg></div>
+  <p class="meta" style="text-align:center">拖曳移動，兩指或拉桿縮放，把想要的部分放進圓框</p>
+  <div class="row2"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="cropok">使用這張</button></div>`);
+ const img=$('#cimg'), stg=$('#crop');
+ img.onload=()=>{ CR={iw:img.naturalWidth,ih:img.naturalHeight,ds,dc,lc:(ds-dc)/2}; CR.min=Math.max(dc/CR.iw,dc/CR.ih); CR.s=CR.min; CR.tx=(ds-CR.iw*CR.s)/2; CR.ty=(ds-CR.ih*CR.s)/2; img.style.width=CR.iw+'px'; img.style.height=CR.ih+'px'; capply(); };
+ img.src=src;
+ const pts=new Map(); let pin=null;
+ const rel=(x,y)=>{ const r=stg.getBoundingClientRect(); return [x-r.left,y-r.top]; };
+ const two=()=>{ const [a,b]=[...pts.values()]; return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}; };
+ stg.addEventListener('pointerdown',e=>{ if(!CR) return; try{stg.setPointerCapture(e.pointerId)}catch(_){} pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); stg.classList.add('drag'); if(pts.size===2) pin=two(); });
+ stg.addEventListener('pointermove',e=>{ if(!CR||!pts.has(e.pointerId)) return; const pv=pts.get(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===1){ CR.tx+=e.clientX-pv.x; CR.ty+=e.clientY-pv.y; capply(); }
+  else if(pts.size===2&&pin){ const nw=two(), [fx,fy]=rel(nw.x,nw.y); CR.tx+=nw.x-pin.x; CR.ty+=nw.y-pin.y; czoomTo(CR.s*nw.d/pin.d,fx,fy); pin=nw; } });
+ const end=e=>{ pts.delete(e.pointerId); if(pts.size<2) pin=null; if(pts.size===2) pin=two(); if(!pts.size) stg.classList.remove('drag'); };
+ stg.addEventListener('pointerup',end); stg.addEventListener('pointercancel',end);
+ stg.addEventListener('wheel',e=>{ if(!CR) return; e.preventDefault(); const [fx,fy]=rel(e.clientX,e.clientY); czoomTo(CR.s*(e.deltaY<0?1.08:1/1.08),fx,fy); },{passive:false});
+ $('#czoom').addEventListener('input',e=>{ if(!CR) return; CR.sl=true; czoomTo(CR.min*Math.pow(5,e.target.value/100),ds/2,ds/2); CR.sl=false; });
+}
+function capply(){ const c=CR, img=$('#cimg'); if(!c||!img) return;
+ c.s=Math.max(c.min,Math.min(c.min*5,c.s)); c.tx=Math.min(c.lc,Math.max(c.lc+c.dc-c.iw*c.s,c.tx)); c.ty=Math.min(c.lc,Math.max(c.lc+c.dc-c.ih*c.s,c.ty));
+ img.style.transform=`translate(${c.tx}px,${c.ty}px) scale(${c.s})`;
+ const z=$('#czoom'); if(z&&!c.sl) z.value=Math.round(Math.log(c.s/c.min)/Math.log(5)*100); }
+function czoomTo(s2,fx,fy){ const c=CR; s2=Math.max(c.min,Math.min(c.min*5,s2)); c.tx=fx-(fx-c.tx)*(s2/c.s); c.ty=fy-(fy-c.ty)*(s2/c.s); c.s=s2; capply(); }
+function cropOk(){ const c=CR, img=$('#cimg'); if(!c||!img||!me||!me.n) return;
+ const cv=document.createElement('canvas'); cv.width=cv.height=320; const sx=(c.lc-c.tx)/c.s, sy=(c.lc-c.ty)/c.s, sw=c.dc/c.s;
+ cv.getContext('2d').drawImage(img,sx,sy,sw,sw,0,0,320,320);
+ store.avatar(me.n,cv.toDataURL('image/jpeg',.85)); CR=null; closeSheet(); toast('<span>頭像更新了</span>'); }
 
 /* ================= 賽程樹 ================= */
 const NW=170,NH=66,CW=210,U=104,TOP=150,OY=104,OB=120;
@@ -1012,6 +1059,7 @@ document.addEventListener('click',e=>{
   case 'mymenu': myMenu(); break;
   case 'logout': store.logout().then(()=>{ me=null; sv(KME,null); location.hash=''; closeSheet(); $('#dp').hidden=true; render(); }); break;
   case 'upload': $('#upf').click(); break;
+  case 'cropok': cropOk(); break;
   case 'sendrep': store.report(id,me.n,+d.w,d.s); closeSheet(); break;
   case 'retract': store.retract(id,me.n); break;
   case 'judge': { const j=jd[id]; store.judge(id,j.w,j.s); delete jd[id]; closeSheet(); break; }
