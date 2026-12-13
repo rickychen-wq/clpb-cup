@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 每個選手的帳號是 p{號碼}@clpb.cup，25 號是社長
+    function isP(n) { return request.auth != null && request.auth.token.email == ('p' + string(n) + '@clpb.cup'); }
+    function admin() { return isP(25); }
+    function decided(m) { return exists(/databases/$(database)/documents/results/$(m)); }
+
+    // 頭像：自己改自己的
+    match /players/{n} {
+      allow read: if true;
+      allow write: if admin() || (isP(n)
+        && request.resource.data.keys().hasOnly(['img'])
+        && request.resource.data.img is string
+        && request.resource.data.img.size() < 200000);
+    }
+
+    // 回報：文件 id = 場次_號碼，只能寫自己的，結果出來後就鎖住
+    match /reports/{rid} {
+      allow read: if true;
+      allow create, update: if admin() || (
+        isP(request.resource.data.n)
+        && rid == request.resource.data.m + '_' + string(request.resource.data.n)
+        && request.resource.data.keys().hasOnly(['m','n','w','s','t'])
+        && request.resource.data.w is int
+        && request.resource.data.s in ['1:0','2:0','2:1','3:0','3:1','3:2']
+        && !decided(request.resource.data.m));
+      allow delete: if admin() || (isP(resource.data.n) && !decided(resource.data.m));
+    }
+
+    // 結果：雙方回報一致才寫得進去；社長可以直接判定或改判
+    match /results/{mid} {
+      allow read: if true;
+      allow create: if admin() || (
+        request.resource.data.keys().hasOnly(['win','sc','a','b','by','at'])
+        && request.resource.data.by == 'auto'
+        && request.resource.data.a != request.resource.data.b
+        && (isP(request.resource.data.a) || isP(request.resource.data.b))
+        && (request.resource.data.win == request.resource.data.a || request.resource.data.win == request.resource.data.b)
+        && get(/databases/$(database)/documents/reports/$(mid + '_' + string(request.resource.data.a))).data.w == request.resource.data.win
+        && get(/databases/$(database)/documents/reports/$(mid + '_' + string(request.resource.data.b))).data.w == request.resource.data.win
+        && get(/databases/$(database)/documents/reports/$(mid + '_' + string(request.resource.data.a))).data.s == request.resource.data.sc
+        && get(/databases/$(database)/documents/reports/$(mid + '_' + string(request.resource.data.b))).data.s == request.resource.data.sc);
+      allow update, delete: if admin();
+    }
+
+    // PIN 名單：只有社長看得到
+    match /admin/{d} {
+      allow read, write: if admin();
+    }
+  }
+}
