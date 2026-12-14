@@ -96,6 +96,7 @@ h1,h2,h3,h4{margin:0;line-height:1.15}
 </header>
 <div id="eT" hidden></div><div id="eB" hidden></div>
 <nav id="dock" hidden aria-label="主選單"><div id="pill"><i class="lens"></i></div><div id="items"></div></nav>
+<div id="dayend" hidden><i></i>今日賽程已結束，請等待下次比賽時間</div>
 <div id="tbar" hidden>
  <button class="cap cy" data-act="findme" id="findme">找我</button>
  <button class="cap" data-act="zout" aria-label="縮小">−</button>
@@ -255,7 +256,14 @@ h1,h2,h3,h4{margin:0;line-height:1.15}
 .nd.done .r.lose{opacity:.32}
 .nd.done .r.win span{font-weight:700}
 .nd.done .r.win em{color:var(--gold);text-shadow:0 0 8px rgba(255,211,122,.6)}
-.nd.wait{background:rgba(10,18,36,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.nd.wait,.nd.lock{background:rgba(10,18,36,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.nd.lock{opacity:.7}
+.nd.lock .tb{color:var(--gold);box-shadow:inset 0 0 0 1px rgba(255,211,122,.5)}
+.endmark{width:72px;height:72px;margin:0 auto 18px;border-radius:24px;display:grid;place-items:center;font:900 34px Orbitron;color:#2a1a02;background:linear-gradient(180deg,#fff0c4,#ffd37a 55%,#e3a947);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 30px rgba(255,211,122,.45)}
+#dayend{position:fixed;z-index:39;left:50%;transform:translateX(-50%);top:calc(var(--st) + 62px);display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:24px;white-space:nowrap;font:700 15px "Noto Sans TC";color:var(--gold);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(40,30,10,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,211,122,.45),0 10px 28px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+#dayend i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+body.dayend .view:not(#v-bracket):not(#v-login){padding-top:calc(var(--st) + 124px)}
+body.dayend #tbar{top:calc(var(--st) + 116px)}
 .nd.live,.nd.half{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1.5px rgba(63,199,255,.75),0 0 22px rgba(63,199,255,.28),0 10px 22px rgba(0,0,0,.4)}
 .nd.live::after,.nd.half::after,.nd.dispute::after{content:"";position:absolute;inset:-5px;border-radius:20px;box-shadow:0 0 0 1.5px var(--cy);animation:pl 1.8s ease-in-out infinite;pointer-events:none}
 .nd.dispute{background:linear-gradient(160deg,rgba(255,77,106,.22),rgba(255,77,106,.05)),rgba(40,10,20,.7);box-shadow:inset 0 0 0 1.5px rgba(255,77,106,.8),0 0 22px rgba(255,77,106,.3)}
@@ -445,6 +453,9 @@ body.intro #main,body.intro #top,body.intro #dock,body.intro #eT,body.intro #eB{
 /* ================= 設定（之後改賽程只動這裡） ================= */
 const ADMIN = 25;   // 社長號碼：登入後多一個後台
 const FINAL_BO = 5; // 冠軍戰、季軍戰：五戰三勝
+// 分日進行：12/15 只打到 16 強，8 強以後鎖到 12/16 00:00（台灣時間）才開放
+const LOCK_ROUNDS = ['QF','SF','F','T3'];
+const UNLOCK_AT = new Date('2026-12-16T00:00:00+08:00').getTime();
 const FBCFG = {apiKey:"AIzaSyCpipi2AOphoNPgmF-yzk_H5DrcbON65k8",authDomain:"clpb-cup.firebaseapp.com",projectId:"clpb-cup",storageBucket:"clpb-cup.firebasestorage.app",messagingSenderId:"730207630510",appId:"1:730207630510:web:6e2a232e1570ff2aba693f"};
 const DEMO = typeof firebase==='undefined'; // Firebase 載不到（例如 Claude 預覽）就自動用測試模式
 const EMAIL = n=>`p${n}@clpb.cup`;
@@ -478,7 +489,9 @@ let S = {res:{},prof:{}};
 const R = id=>S.res[id]||{};
 const who = s=>{ if(typeof s==='number') return s; const m=MI[s.slice(2)], r=R(m.id); if(!r.win) return null; if(s[0]==='w') return r.win; const ps=pl(m); return ps[0]===r.win?ps[1]:ps[0]; };
 const pl = m=>m.src.map(who);
-const st = m=>{ const r=R(m.id); if(r.win) return 'done'; const [a,b]=pl(m); if(a==null||b==null) return 'wait'; if(r.a&&r.b) return 'dispute'; if(r.a||r.b) return 'half'; return 'live'; };
+const locked = m=>LOCK_ROUNDS.includes(m.r)&&Date.now()<UNLOCK_AT;
+const dayDone = ()=>Date.now()<UNLOCK_AT&&M.filter(m=>!LOCK_ROUNDS.includes(m.r)).every(m=>R(m.id).win);
+const st = m=>{ const r=R(m.id); if(r.win) return 'done'; const [a,b]=pl(m); if(a==null||b==null) return locked(m)?'lock':'wait'; if(locked(m)) return 'lock'; if(r.a&&r.b) return 'dispute'; if(r.a||r.b) return 'half'; return 'live'; };
 const nm = n=>P[n]?P[n][0]:'';
 const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SIL='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15.5" r="7.2"/><path d="M5.5 38c1.2-8.6 7-13.2 14.5-13.2S33.3 29.4 34.5 38z"/></svg>';
@@ -612,6 +625,7 @@ function render(){
  $('#findme').hidden=!(me&&me.n);
  $('#testcap').hidden=!DEMO||!logged;
  if(logged) $('#mecap').innerHTML=me.n?av(me.n,40,'',false):'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+ const de=logged&&dayDone(); $('#dayend').hidden=!de; document.body.classList.toggle('dayend',de);
  renderDock(ok,v);
  ({login,my,profile,bracket,tables,admin})[v]();
  if(!$('#screen').hidden) screen();
@@ -699,6 +713,7 @@ function opts(m,n,opp){
 function my(){
  const n=me.n, el=$('#v-my'), cur=curOf(n);
  if(!cur){ el.innerHTML=steps(n)+finished(n); return; }
+ if(locked(cur)){ el.innerHTML=`${steps(n)}<div class="panel glass big"><div class="endmark">✓</div><h2>今日賽程已結束</h2><p>你已經晉級${RD[cur.r].n}，請等待下次比賽時間</p><a class="btn" href="#bracket" style="margin-top:10px">看賽程樹</a></div>`; return; }
  const ps=pl(cur), opp=ps[0]===n?ps[1]:ps[0], s=st(cur), r=R(cur.id), bo=RD[cur.r].bo;
  const arena=(o,extra='')=>`<div class="arena glass"><div class="wm">${cur.table}</div><div class="top"><span class="chip cy">${RD[cur.r].n}</span><span class="chip gold">${BO[bo]}</span></div><div class="tno"><small>桌號</small>${cur.table}</div><div class="vs"><button class="p" data-prof="${n}">${av(n,88,'me')}<strong>${esc(nm(n))}</strong><small>${n} 號・你</small></button><div class="x">VS</div>${o}</div>${extra}</div>`;
  if(opp==null){
@@ -867,9 +882,9 @@ function tables(){
  const ts=[...new Set(M.filter(m=>m.t).map(m=>m.t))];
  const cards=ts.map(t=>{
   const here=M.filter(m=>m.table===t&&!R(m.id).win);
-  const cur=here.filter(m=>pl(m).every(v=>v!=null)).sort((a,b)=>ORD.indexOf(a.r)-ORD.indexOf(b.r))[0];
+  const cur=here.filter(m=>!locked(m)&&pl(m).every(v=>v!=null)).sort((a,b)=>ORD.indexOf(a.r)-ORD.indexOf(b.r))[0];
   const q=here.filter(m=>m!==cur);
-  if(!cur) return {o:3,t,h:`<button class="tcard glass idle" data-m="${(here[0]||{}).id||''}"><div class="h"><span class="o"><small>桌</small>${t}</span><span class="chip">空桌</span></div><div class="q">${q.length?`等 ${RD[q[0].r].n} 的人過來`:'這桌打完了'}</div></button>`};
+  if(!cur) return {o:3,t,h:`<button class="tcard glass idle" data-m="${(here[0]||{}).id||''}"><div class="h"><span class="o"><small>桌</small>${t}</span><span class="chip">空桌</span></div><div class="q">${q.length?(locked(q[0])?'今日賽程結束':`等 ${RD[q[0].r].n} 的人過來`):'這桌打完了'}</div></button>`};
   const s=st(cur), [a,b]=pl(cur), mine=me&&me.n&&(a===me.n||b===me.n), bad=s==='dispute';
   return {o:bad?0:mine?1:2,t,h:`<button class="tcard glass ${bad?'dispute':'live'}${mine?' mine':''}" data-m="${cur.id}"><div class="h"><span class="o"><small>桌</small>${t}</span><span class="chip ${bad?'red':'cy'}">${bad?'回報不一致':s==='half'?'回報中 1/2':RD[cur.r].n}</span></div><div class="pp">${av(a,32,'',false)}<span>${a} ${esc(nm(a))}</span></div><div class="pp">${av(b,32,'',false)}<span>${b} ${esc(nm(b))}</span></div><div class="q">${BO[RD[cur.r].bo]}${q.length?`・後面還有 ${q.length} 場`:''}</div></button>`};
  }).sort((x,y)=>x.o-y.o||x.t-y.t);
@@ -880,12 +895,12 @@ function tables(){
 /* ================= 後台 ================= */
 function admin(){
  const all=M.map(m=>[m,st(m)]), c=k=>all.filter(x=>x[1]===k).length;
- $('#stats').innerHTML=[[c('live')+c('half'),'比賽中','cy'],[c('dispute'),'回報不一致',c('dispute')?'bad':''],[c('done'),`已完成 / ${M.length}`,'gold'],[c('wait'),'等待對手','']].map(([v,t,k])=>`<div class="stat glass ${k}"><div class="o">${v}</div><span>${t}</span></div>`).join('');
+ $('#stats').innerHTML=[[c('live')+c('half'),'比賽中','cy'],[c('dispute'),'回報不一致',c('dispute')?'bad':''],[c('done'),`已完成 / ${M.length}`,'gold'],[c('wait')+c('lock'),Date.now()<UNLOCK_AT?'等待／下次再打':'等待對手','']].map(([v,t,k])=>`<div class="stat glass ${k}"><div class="o">${v}</div><span>${t}</span></div>`).join('');
  const ds=all.filter(x=>x[1]==='dispute').map(x=>x[0]);
  $('#dlist').innerHTML=ds.length?`<div class="dlist">${ds.map(m=>{ const [a,b]=pl(m), r=R(m.id); return `<div class="dcard glass"><div class="top"><span>${RD[m.r].n}・第 ${m.table} 桌</span><span class="o">${a} vs ${b}</span></div><div class="reps"><div><b>${a} 號 ${esc(nm(a))} 報</b>${r.a.w} 號勝 ${r.a.s}</div><div><b>${b} 號 ${esc(nm(b))} 報</b>${r.b.w} 號勝 ${r.b.s}</div></div><div class="row2"><button class="btn gold" data-m="${m.id}">判定結果</button><button class="btn" data-act="clear" data-id="${m.id}">退回重報</button></div></div>`; }).join('')}</div>`:`<div class="empty">目前沒有爭議</div>`;
  $('#rchips').innerHTML=[['all','全部'],...ORD.map(r=>[r,RD[r].n])].map(([k,t])=>`<button data-rf="${k}" class="${rfilter===k?'on':''}">${t}</button>`).join('');
  $('#mlist').innerHTML=M.filter(m=>rfilter==='all'||m.r===rfilter).map(m=>{ const s=st(m), [a,b]=pl(m), r=R(m.id);
-  const lab={live:['cy','比賽中'],half:['cy','回報 1/2'],dispute:['red','不一致'],done:['gold',`${r.win} 勝 ${r.sc}${r.by==='admin'?'・判':''}`],wait:['','等待']}[s];
+  const lab={live:['cy','比賽中'],half:['cy','回報 1/2'],dispute:['red','不一致'],lock:['','下次再打'],done:['gold',`${r.win} 勝 ${r.sc}${r.by==='admin'?'・判':''}`],wait:['','等待']}[s];
   return `<button class="mrow glass" data-m="${m.id}"><span class="tn">${m.table}</span><span class="who2">${av(a,28,'',false)}${a!=null?esc(nm(a)):'待定'}<span style="color:var(--mute)">vs</span>${av(b,28,'',false)}${b!=null?esc(nm(b)):'待定'}</span><span class="chip ${lab[0]}">${lab[1]}</span></button>`; }).join('');
 }
 
@@ -896,6 +911,7 @@ function openMatch(id){
  let body=`<div class="meta">${BO[bo]}</div><div class="vs" style="margin:6px 0 16px">${ps.map((p,i)=>p!=null?`<button class="p" data-prof="${p}">${av(p,68,r.win===p?'win':'')}<strong>${esc(nm(p))}</strong><small>${p} 號</small></button>`:`<div class="p">${av(null,68)}<strong>待定</strong><small>${esc(srcLabel(m.src[i]))}</small></div>`).join('<div class="x">VS</div>')}</div>`;
  if(r.win) body+=`<div class="state good"><div>✓</div><div><b>${r.win} 號 ${esc(nm(r.win))}</b> ${adv(m)}（${r.sc}）${r.by==='admin'?'・社長判定':''}</div></div>`;
  else if(s==='wait') body+=`<div class="state"><div class="spin"></div><div>等前面的比賽打完</div></div>`;
+ else if(s==='lock') body+=`<div class="state good"><div>⏸</div><div>今日賽程到 16 強為止，這場下次比賽再打</div></div>`;
  else if(s==='dispute') body+=`<div class="state bad"><div>!</div><div>雙方回報不一致</div></div>`;
  else body+=`<div class="state"><div class="spin"></div><div>比賽中${s==='half'?'・一方已回報':''}</div></div>`;
  if(isAdm()&&ps.every(p=>p!=null)){
@@ -942,7 +958,7 @@ function celebrate(m){
  if(won){ const nx=curOf(n);
   if(m.r==='F'){ h='冠軍'; p='全社最強'; cls='gold'; }
   else if(m.r==='T3'){ h='季軍'; p='拿下第三名'; cls='gold'; }
-  else { h=`晉級${nx?RD[nx.r].n:''}`; p=nx?`下一場：第 ${nx.table} 桌・${BO[RD[nx.r].bo]}`:''; cls='cy'; }
+  else { h=`晉級${nx?RD[nx.r].n:''}`; p=nx?(locked(nx)?'今日賽程結束，下次比賽再戰':`下一場：第 ${nx.table} 桌・${BO[RD[nx.r].bo]}`):''; cls='cy'; }
  } else { h=m.r==='F'?'亞軍':m.r==='T3'?'殿軍':m.r==='SF'?'還有季軍戰':`止步${RD[m.r].n}`; p=m.r==='SF'?`去第 ${MI.T3.table} 桌打季軍戰`:`比分 ${mySc(r.sc,false)}，打得好`; cls='out'; }
  fx.className=cls; fx.hidden=false;
  fx.innerHTML=`<div class="card">${av(n,m.r==='F'&&won?150:116,won?'win':'',false)}<h2>${h}</h2><p>${esc(p)}</p><button class="btn ${cls==='out'?'':'pri'}" data-act="fxok">好</button></div>`;
@@ -1097,7 +1113,7 @@ window.addEventListener('hashchange',()=>{ closeSheet(); render(); });
 let rz; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(!$('#screen').hidden) screen(); if(me) renderDock(allowed(),route()); },150); });
 store.on(()=>{ diff(); render(); if(sheet.id) openMatch(sheet.id); });
 function clock(){ const s=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}); $('#clock').textContent=s; $('#scclock').textContent=s; }
-setInterval(clock,15000); clock();
+setInterval(()=>{ clock(); if(locked.was&&Date.now()>=UNLOCK_AT){ locked.was=false; render(); } },15000); clock(); locked.was=Date.now()<UNLOCK_AT;
 $('#asme').innerHTML=`<option value="">切換身分…</option><option value="${ADMIN}">社長（${ADMIN} 號 ${P[ADMIN][0]}）</option><option value="spec">觀戰</option>`+Object.keys(P).map(n=>`<option value="${n}">${n} 號 ${P[n][0]}</option>`).join('');
 
 /* 開機 */
